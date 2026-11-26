@@ -1,0 +1,133 @@
+-----------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
+> nal Programacion\output/logs/01_limpiar.log
+  log type:  text
+ opened on:  26 Nov 2026, 14:07:10
+
+. 
+. * 1. Cargar base cruda y filtrar población objetivo
+. use "data/raw/casen_2024.dta", clear
+(Encuesta Casen 2024)
+
+. 
+. keep if region == 16
+(208,975 observations deleted)
+
+. keep if activ == 1
+(5,594 observations deleted)
+
+. keep if inrange(edad, 25, 64)
+(539 observations deleted)
+
+. 
+. count
+  3,259
+
+. * Deben quedar 3.259 observaciones
+. 
+. * 2. Documentar y filtrar casos sin ingreso válido (140 m
+> issing)
+. count if missing(yoprcor) | yoprcor <= 0
+  140
+
+. keep if !missing(yoprcor) & yoprcor > 0
+(140 observations deleted)
+
+. 
+. count
+  3,119
+
+. * Deben quedar 3.119 observaciones válidas
+. 
+. * 3. Crear variables del modelo con nombres simples
+. gen ln_yoprcor = ln(yoprcor)
+
+. label variable ln_yoprcor "Logaritmo natural del ingreso 
+> ocupación principal"
+
+. 
+. * Nivel educativo (4 categorías: Básica o menos, Media, T
+> écnico Superior, Profesional/Posgrado)
+. gen nivel_educ = .
+(3,119 missing values generated)
+
+. replace nivel_educ = 1 if inrange(e6a, 1, 7)
+(542 real changes made)
+
+. replace nivel_educ = 2 if inrange(e6a, 8, 11)
+(1,398 real changes made)
+
+. replace nivel_educ = 3 if e6a == 12
+(380 real changes made)
+
+. replace nivel_educ = 4 if inrange(e6a, 13, 15)
+(799 real changes made)
+
+. 
+. label define lbl_educ 1 "Básica o menos" 2 "Media" 3 "Téc
+> nico superior" 4 "Profesional o posgrado"
+
+. label values nivel_educ lbl_educ
+
+. label variable nivel_educ "Nivel educacional agrupado"
+
+. 
+. * Escolaridad y experiencia potencial (Mincer)
+. gen exp = edad - esc - 6
+(12 missing values generated)
+
+. replace exp = 0 if exp < 0
+(0 real changes made)
+
+. gen exp2 = exp^2
+(12 missing values generated)
+
+. label variable exp "Experiencia laboral potencial"
+
+. label variable exp2 "Experiencia potencial al cuadrado"
+
+. 
+. * Controles: mujer y zona rural
+. gen mujer = (sexo == 2) if !missing(sexo)
+
+. label variable mujer "Mujer (1 = Mujer, 0 = Hombre)"
+
+. 
+. gen rural = (area == 2) if !missing(area)
+
+. label variable rural "Zona rural (1 = Rural, 0 = Urbano)"
+
+. 
+. * 4. Guardar base limpia solo con las variables necesaria
+> s
+. keep region folio expr yoprcor ln_yoprcor nivel_educ esc 
+> edad exp exp2 mujer rural
+
+. compress
+  variable nivel_educ was float now byte
+  variable exp was float now byte
+  variable exp2 was float now int
+  variable mujer was float now byte
+  variable rural was float now byte
+  variable folio was double now long
+  variable region was double now byte
+  variable expr was double now int
+  variable edad was double now byte
+  variable yoprcor was double now long
+  variable esc was double now byte
+  (152,831 bytes saved)
+
+. save "data/processed/casen_nuble_limpia.dta", replace
+(note: file data/processed/casen_nuble_limpia.dta not found
+> )
+file data/processed/casen_nuble_limpia.dta saved
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
+> nal Programacion\output/logs/01_limpiar.log
+  log type:  text
+ closed on:  26 Nov 2026, 14:07:27
+-----------------------------------------------------------

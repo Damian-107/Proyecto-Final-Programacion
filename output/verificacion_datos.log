@@ -1,0 +1,289 @@
+-----------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Final Programacion\output/verificacion_datos
+> .log
+  log type:  text
+ opened on:  26 Nov 2026, 13:49:52
+
+. 
+. *------------------------------------------------------------------------------
+. * 1. Apertura de la base y tamaño muestral
+. *------------------------------------------------------------------------------
+. use "data/raw/casen_2024.dta", clear
+(Encuesta Casen 2024)
+
+. describe, short
+
+Contains data from data/raw/casen_2024.dta
+  obs:       218,367                          Encuesta Casen 2024
+ vars:           877                          26 Nov 2026 13:43
+ size: 2,706,877,332                          
+Sorted by: 
+
+. count                                                              // total nacional
+  218,367
+
+. count if region == 16                                              // Ñuble
+  9,392
+
+. count if region == 16 & activ == 1 & inrange(edad, 25, 64
+> )         // ocupados 25-64
+  3,259
+
+. 
+. *--------------------------------------------------------
+> ----------------------
+. * 2. Confirmación de variables clave
+. *--------------------------------------------------------
+> ----------------------
+. describe yoprcor e6a e6c_completo esc edad sexo area expr
+
+              storage   display    value
+variable name   type    format     label      variable labe
+> l
+-----------------------------------------------------------
+yoprcor         double  %12.0f                Ingreso
+                                       ocupación principal
+                                       corregido
+e6a             double  %66.0g     e6a        e6a. ¿Cuál es
+                                       el nivel educacional
+                                       al que asiste o el
+                                       más alto al cual
+                                       asistió?
+e6c_completo    double  %6.0f      e6c_completo
+                                              e6c_completo.
+                                       ¿Completó el nivel
+                                       anteriormente
+                                       declarado?
+esc             double  %9.0g                 Años de
+                                       escolaridad (edad >=
+                                       15)
+edad            double  %6.0f                 Edad
+sexo            double  %9.0f      sexo       Sexo
+area            double  %10.0g     area       Área
+expr            double  %10.0g                Factor de
+                                       expansión regional
+
+. 
+. tab e6a         if region == 16 & activ == 1 & inrange(ed
+> ad, 25, 64)
+
+  e6a. ¿Cuál es el nivel educacional al |
+       que asiste o el más alto al cual |
+                               asistió? |      Freq.     Pe
+> rcent        Cum.
+----------------------------------------+------------------
+> -----------------
+                       1. Nunca asistió |         12       
+>  0.37        0.37
+    5. Educación Especial (Diferencial) |          2       
+>  0.06        0.43
+6. Primaria o Preparatoria (Sistema ant |          1       
+>  0.03        0.46
+                    7. Educación Básica |        578       
+> 17.74       18.20
+       8. Humanidades (Sistema Antiguo) |          2       
+>  0.06       18.26
+9. Educación Media Científico-Humanista |      1,064       
+> 32.65       50.91
+10. Técnica, Comercial, Industrial o No |          5       
+>  0.15       51.06
+11. Educación Media Técnica Profesional |        395       
+> 12.12       63.18
+12. Técnico Nivel Superior (Carreras 1  |        388       
+> 11.91       75.08
+13. Profesional (Carreras 4 o más años) |        739       
+> 22.68       97.76
+                14. Magíster o maestría |         61       
+>  1.87       99.63
+                          15. Doctorado |         12       
+>  0.37      100.00
+----------------------------------------+------------------
+> -----------------
+                                  Total |      3,259      1
+> 00.00
+
+. tab e6c_completo if region == 16 & activ == 1 & inrange(e
+> dad, 25, 64)
+
+e6c_complet |
+         o. |
+  ¿Completó |
+   el nivel |
+anteriormen |
+         te |
+ declarado? |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      1. Sí |        999       88.64       88.64
+      2. No |        128       11.36      100.00
+------------+-----------------------------------
+      Total |      1,127      100.00
+
+. tab sexo area   if region == 16 & activ == 1 & inrange(ed
+> ad, 25, 64)
+
+           |         Área
+      Sexo |    Urbano      Rural |     Total
+-----------+----------------------+----------
+    Hombre |     1,229        547 |     1,776 
+     Mujer |     1,150        333 |     1,483 
+-----------+----------------------+----------
+     Total |     2,379        880 |     3,259 
+
+
+. 
+. *--------------------------------------------------------
+> ----------------------
+. * 3. Ingreso de la ocupación principal: Ñuble vs. país (p
+> onderado por expr)
+. *--------------------------------------------------------
+> ----------------------
+. summarize yoprcor [aw=expr] if activ == 1 & inrange(edad,
+>  25, 64)                      // país
+
+    Variable |     Obs      Weight        Mean   Std. Dev. 
+>       Min        Max
+-------------+---------------------------------------------
+> --------------------
+     yoprcor |  79,614     8107733    898892.8     920803  
+>      5000   2.00e+07
+
+. summarize yoprcor [aw=expr] if region == 16 & activ == 1 
+> & inrange(edad, 25, 64)       // Ñuble
+
+    Variable |     Obs      Weight        Mean   Std. Dev. 
+>       Min        Max
+-------------+---------------------------------------------
+> --------------------
+     yoprcor |   3,119      185094    677390.3   602959.3  
+>      8000    7000000
+
+. 
+. *--------------------------------------------------------
+> ----------------------
+. * 4. Definición de los grupos educativos
+. *--------------------------------------------------------
+> ----------------------
+. tab e6a e6c_completo if region == 16 & activ == 1 & inran
+> ge(edad, 25, 64), missing
+
+     e6a. ¿Cuál es el |     e6c_completo.
+ nivel educacional al |  ¿Completó el nivel
+  que asiste o el más |     anteriormente
+         alto al cual |      declarado?
+             asistió? |     1. Sí      2. No |     Total
+----------------------+----------------------+----------
+     1. Nunca asistió |         0          0 |        12 
+5. Educación Especial |         0          0 |         2 
+6. Primaria o Prepara |         0          0 |         1 
+  7. Educación Básica |         0          0 |       578 
+8. Humanidades (Siste |         0          0 |         2 
+9. Educación Media Ci |         0          0 |     1,064 
+10. Técnica, Comercia |         0          0 |         5 
+11. Educación Media T |         0          0 |       395 
+12. Técnico Nivel Sup |       319         51 |       388 
+13. Profesional (Carr |       626         75 |       739 
+14. Magíster o maestr |        48          1 |        61 
+        15. Doctorado |         6          1 |        12 
+----------------------+----------------------+----------
+                Total |       999        128 |     3,259 
+
+
+                      | e6c_comple
+                      |    to.
+                      |  ¿Complet
+                      |    ó el
+     e6a. ¿Cuál es el |   nivel
+ nivel educacional al | anteriorme
+  que asiste o el más |    nte
+         alto al cual | declarado?
+             asistió? |         . |     Total
+----------------------+-----------+----------
+     1. Nunca asistió |        12 |        12 
+5. Educación Especial |         2 |         2 
+6. Primaria o Prepara |         1 |         1 
+  7. Educación Básica |       578 |       578 
+8. Humanidades (Siste |         2 |         2 
+9. Educación Media Ci |     1,064 |     1,064 
+10. Técnica, Comercia |         5 |         5 
+11. Educación Media T |       395 |       395 
+12. Técnico Nivel Sup |        18 |       388 
+13. Profesional (Carr |        38 |       739 
+14. Magíster o maestr |        12 |        61 
+        15. Doctorado |         5 |        12 
+----------------------+-----------+----------
+                Total |     2,132 |     3,259 
+
+
+. tab esc if e6a == 9  & region == 16 & activ == 1 & inrang
+> e(edad, 25, 64)   // media científico-humanista
+
+    Años de |
+escolaridad |
+   (edad >= |
+        15) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          9 |         58        5.46        5.46
+         10 |        108       10.17       15.63
+         11 |         55        5.18       20.81
+         12 |        841       79.19      100.00
+------------+-----------------------------------
+      Total |      1,062      100.00
+
+. tab esc if e6a == 11 & region == 16 & activ == 1 & inrang
+> e(edad, 25, 64)   // media técnico-profesional
+
+    Años de |
+escolaridad |
+   (edad >= |
+        15) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          9 |         10        2.54        2.54
+         10 |         15        3.81        6.35
+         11 |         22        5.58       11.93
+         12 |        277       70.30       82.23
+         13 |         70       17.77      100.00
+------------+-----------------------------------
+      Total |        394      100.00
+
+. 
+. *--------------------------------------------------------
+> ----------------------
+. * 5. Distribución del ingreso (para decidir la regla de l
+> impieza)
+. *--------------------------------------------------------
+> ----------------------
+. summarize yoprcor [aw=expr] if region == 16 & activ == 1 
+> & inrange(edad, 25, 64), detail
+
+           Ingreso ocupación principal corregido
+-----------------------------------------------------------
+> --
+      Percentiles      Smallest
+ 1%        50000           8000
+ 5%       130000          10000
+10%       200000          10000       Obs               3,1
+> 19
+25%       400000          15000       Sum of Wgt.     185,0
+> 94
+
+50%       500000                      Mean           677390
+> .3
+                        Largest       Std. Dev.      602959
+> .3
+75%       800000        6000000
+90%      1200000        6000000       Variance       3.64e+
+> 11
+95%      1700000        6000000       Skewness       4.0213
+> 91
+99%      3000000        7000000       Kurtosis       28.138
+> 07
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
+> nal Programacion\output/verificacion_datos.log
+  log type:  text
+ closed on:  26 Nov 2026, 13:50:21
+-----------------------------------------------------------

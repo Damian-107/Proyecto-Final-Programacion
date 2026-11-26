@@ -1,0 +1,142 @@
+-----------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
+> nal Programacion\output/logs/02_modelar.log
+  log type:  text
+ opened on:  26 Nov 2026, 14:18:42
+
+. 
+. * 1. Cargar la base limpia generada en el script 01
+. use "data/processed/casen_nuble_limpia.dta", clear
+(Encuesta Casen 2024)
+
+. 
+. * 2. Modelo 1: Solo nivel educativo (categoría base: 1. B
+> ásica o menos)
+. reg ln_yoprcor i.nivel_educ [aw=expr], robust
+(sum of wgt is 185094)
+
+Linear regression                               Number of o
+> bs     =      3,119
+                                                F(3, 3115) 
+>        =     193.63
+                                                Prob > F   
+>        =     0.0000
+                                                R-squared  
+>        =     0.2106
+                                                Root MSE   
+>        =     .66885
+
+-----------------------------------------------------------
+> -------------------
+             |               Robust
+  ln_yoprcor |      Coef.   Std. Err.      t    P>|t|     [
+> 95% Con                                                  
+>        f. Interval]
+-------------+---------------------------------------------
+> -------------------
+  nivel_educ |
+      Media  |   .2897783    .037966     7.63   0.000     .
+> 2153374                                                  
+>            .3642193
+Técnico s..  |   .4766847   .0441255    10.80   0.000     .
+> 3901667                                                  
+>            .5632026
+Profesion..  |     .97712   .0442388    22.09   0.000     .
+> 8903797                                                  
+>             1.06386
+             |
+       _cons |   12.70714   .0333462   381.07   0.000     1
+> 2.64176                                                  
+>            12.77253
+-----------------------------------------------------------
+> -------------------
+
+. 
+. * 3. Modelo 2: Nivel educativo + experiencia + sexo + zon
+> a rural
+. reg ln_yoprcor i.nivel_educ exp exp2 mujer rural [aw=expr
+> ], robust
+(sum of wgt is 184291)
+
+Linear regression                               Number of o
+> bs     =      3,107
+                                                F(7, 3099) 
+>        =     112.46
+                                                Prob > F   
+>        =     0.0000
+                                                R-squared  
+>        =     0.2721
+                                                Root MSE   
+>        =     .64365
+
+-----------------------------------------------------------
+> -------------------
+             |               Robust
+  ln_yoprcor |      Coef.   Std. Err.      t    P>|t|     [
+> 95% Con                                                  
+>        f. Interval]
+-------------+---------------------------------------------
+> -------------------
+  nivel_educ |
+      Media  |   .2323164   .0412259     5.64   0.000     .
+> 1514835                                                  
+>            .3131493
+Técnico s..  |   .5373167   .0514786    10.44   0.000     .
+> 4363811                                                  
+>            .6382522
+Profesion..  |   1.030203   .0515775    19.97   0.000      
+> .929073                                                  
+>            1.131332
+             |
+         exp |   .0378167   .0050521     7.49   0.000     .
+> 0279108                                                  
+>            .0477226
+        exp2 |  -.0007029   .0000935    -7.51   0.000    -.
+> 0008862                                                  
+>           -.0005195
+       mujer |  -.3210165   .0268823   -11.94   0.000    -.
+> 3737253                                                  
+>           -.2683076
+       rural |  -.0546494   .0305313    -1.79   0.074    -.
+> 1145131                                                  
+>            .0052142
+       _cons |   12.46875   .0720316   173.10   0.000     1
+> 2.32752                                                  
+>            12.60998
+-----------------------------------------------------------
+> -------------------
+
+. 
+. * 4. Guardar tabla de coeficientes y errores estándar del
+>  Modelo 2 en CSV
+. matrix b = e(b)'
+
+. matrix V = vecdiag(e(V))'
+
+. svmat b, name(coef)
+
+. svmat V, name(var)
+
+. gen se = sqrt(var1)
+(3,110 missing values generated)
+
+. keep coef1 se
+
+. keep if !missing(coef1)
+(3,110 observations deleted)
+
+. export delimited using "output/tablas/01_resultados_model
+> o.csv", replace
+(note: file output/tablas/01_resultados_modelo.csv not foun
+> d)
+file output/tablas/01_resultados_modelo.csv saved
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
+> nal Programacion\output/logs/02_modelar.log
+  log type:  text
+ closed on:  26 Nov 2026, 14:18:43
+-----------------------------------------------------------

@@ -1,0 +1,4 @@
+data/raw/*.dta 
+.Rhistory 
+.RData
+data/casen_2024 (1).RData
