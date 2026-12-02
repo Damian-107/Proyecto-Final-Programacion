@@ -3,31 +3,37 @@
        log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
 > nal Programacion\output/logs/01_limpiar.log
   log type:  text
- opened on:  26 Nov 2026, 14:07:10
+ opened on:  30 Nov 2026, 22:51:15
 
 . 
-. * 1. Cargar base cruda y filtrar población objetivo
+. * -------------------------------------------------------
+> -----------------------
+. * 1. Cargar base cruda y filtrar población objetivo (Ñubl
+> e, ocupados, 25-64)
+. * -------------------------------------------------------
+> -----------------------
+. confirm file "data/raw/casen_2024.dta"
+
 . use "data/raw/casen_2024.dta", clear
 (Encuesta Casen 2024)
 
 . 
-. keep if region == 16
-(208,975 observations deleted)
+. keep if region == 16 & activ == 1 & inrange(edad, 25, 64)
+(215,108 observations deleted)
 
-. keep if activ == 1
-(5,594 observations deleted)
-
-. keep if inrange(edad, 25, 64)
-(539 observations deleted)
-
-. 
 . count
   3,259
 
-. * Deben quedar 3.259 observaciones
+. assert r(N) == 3259                                      
+>     // verificación muestral
+
 . 
+. * -------------------------------------------------------
+> -----------------------
 . * 2. Documentar y filtrar casos sin ingreso válido (140 m
 > issing)
+. * -------------------------------------------------------
+> -----------------------
 . count if missing(yoprcor) | yoprcor <= 0
   140
 
@@ -38,74 +44,173 @@
 . count
   3,119
 
-. * Deben quedar 3.119 observaciones válidas
-. 
-. * 3. Crear variables del modelo con nombres simples
-. gen ln_yoprcor = ln(yoprcor)
-
-. label variable ln_yoprcor "Logaritmo natural del ingreso 
-> ocupación principal"
+. assert r(N) == 3119                                      
+>     // muestra analítica final
 
 . 
-. * Nivel educativo (4 categorías: Básica o menos, Media, T
-> écnico Superior, Profesional/Posgrado)
-. gen nivel_educ = .
-(3,119 missing values generated)
+. * -------------------------------------------------------
+> -----------------------
+. * 3. Documentar y tratar valores extremos (outliers) en e
+> l ingreso (S13S1)
+. * -------------------------------------------------------
+> -----------------------
+. * Se inspeccionan percentiles extremos; se conservan los 
+> datos reales para la
+. * estimación principal (son reportes válidos de CASEN) y 
+> se crea una versión
+. * winsorizada al 1% y 99% para probar sensibilidad en 02_
+> modelar.do.
+. summarize yoprcor, detail
 
-. replace nivel_educ = 1 if inrange(e6a, 1, 7)
-(542 real changes made)
+           Ingreso ocupación principal corregido
+-----------------------------------------------------------
+> --
+      Percentiles      Smallest
+ 1%        50000           8000
+ 5%       120000          10000
+10%       200000          10000       Obs               3,1
+> 19
+25%       400000          15000       Sum of Wgt.       3,1
+> 19
 
-. replace nivel_educ = 2 if inrange(e6a, 8, 11)
-(1,398 real changes made)
+50%       500000                      Mean           653098
+> .7
+                        Largest       Std. Dev.      566143
+> .6
+75%       750000        6000000
+90%      1200000        6000000       Variance       3.21e+
+> 11
+95%      1600000        6000000       Skewness        3.959
+> 01
+99%      3000000        7000000       Kurtosis        28.97
+> 86
 
-. replace nivel_educ = 3 if e6a == 12
-(380 real changes made)
+. local p1  = r(p1)                                        
+>     // percentil 1 antes de que se borre r()
 
-. replace nivel_educ = 4 if inrange(e6a, 13, 15)
-(799 real changes made)
+. local p99 = r(p99)                                       
+>     // percentil 99
 
 . 
-. label define lbl_educ 1 "Básica o menos" 2 "Media" 3 "Téc
-> nico superior" 4 "Profesional o posgrado"
+. generate yoprcor_w = yoprcor
 
-. label values nivel_educ lbl_educ
+. replace  yoprcor_w = `p1'  if yoprcor < `p1'  & !missing(
+> yoprcor)
+(24 real changes made)
+
+. replace  yoprcor_w = `p99' if yoprcor > `p99' & !missing(
+> yoprcor)
+(20 real changes made)
+
+. 
+. label variable yoprcor   "Ingreso mensual ocupación princ
+> ipal ($)"
+
+. label variable yoprcor_w "Ingreso ocupación principal win
+> sorizado p1-p99 ($)"
+
+. summarize yoprcor yoprcor_w
+
+    Variable |        Obs        Mean    Std. Dev.       Mi
+> n        Max
+-------------+---------------------------------------------
+> ------------
+     yoprcor |      3,119    653098.7    566143.6       800
+> 0    7000000
+   yoprcor_w |      3,119    641874.9    489339.7      5000
+> 0    3000000
+
+. 
+. * -------------------------------------------------------
+> -----------------------
+. * 4. Crear variables del modelo con nombres simples y eti
+> quetas (S12S2)
+. * -------------------------------------------------------
+> -----------------------
+. generate ln_yoprcor   = ln(yoprcor)
+
+. generate ln_yoprcor_w = ln(yoprcor_w)
+
+. label variable ln_yoprcor   "Logaritmo natural del ingres
+> o ocupación principal"
+
+. label variable ln_yoprcor_w "Logaritmo natural del ingres
+> o winsorizado (p1-p99)"
+
+. 
+. * Nivel educativo en 4 categorías usando recode + etiquet
+> as (Bloque E, S12S2)
+. recode e6a (1/7 = 1 "Básica o menos") ///
+>            (8/11 = 2 "Media") ///
+>            (12 = 3 "Técnico superior") ///
+>            (13/15 = 4 "Profesional o posgrado"), generate
+> (nivel_educ)
+(3107 differences between e6a and nivel_educ)
 
 . label variable nivel_educ "Nivel educacional agrupado"
 
+. assert !missing(nivel_educ)
+
+. tabulate nivel_educ
+
+     Nivel educacional |
+              agrupado |      Freq.     Percent        Cum.
+-----------------------+-----------------------------------
+        Básica o menos |        542       17.38       17.38
+                 Media |      1,398       44.82       62.20
+      Técnico superior |        380       12.18       74.38
+Profesional o posgrado |        799       25.62      100.00
+-----------------------+-----------------------------------
+                 Total |      3,119      100.00
+
 . 
-. * Escolaridad y experiencia potencial (Mincer)
-. gen exp = edad - esc - 6
+. * Escolaridad y experiencia potencial de Mincer
+. generate exp  = edad - esc - 6
 (12 missing values generated)
 
-. replace exp = 0 if exp < 0
+. replace  exp  = 0 if exp < 0 & !missing(exp)
 (0 real changes made)
 
-. gen exp2 = exp^2
+. generate exp2 = exp^2
 (12 missing values generated)
 
-. label variable exp "Experiencia laboral potencial"
+. label variable exp  "Experiencia laboral potencial (años)
+> "
 
 . label variable exp2 "Experiencia potencial al cuadrado"
 
 . 
-. * Controles: mujer y zona rural
-. gen mujer = (sexo == 2) if !missing(sexo)
+. * Controles dicotómicos (0/1) con etiquetas de valor
+. generate mujer = (sexo == 2) if !missing(sexo)
 
-. label variable mujer "Mujer (1 = Mujer, 0 = Hombre)"
+. label define mujer_lbl 0 "Hombre" 1 "Mujer"
+
+. label values mujer mujer_lbl
+
+. label variable mujer "Mujer (1 = sí)"
 
 . 
-. gen rural = (area == 2) if !missing(area)
+. generate rural = (area == 2) if !missing(area)
 
-. label variable rural "Zona rural (1 = Rural, 0 = Urbano)"
+. label define rural_lbl 0 "Urbano" 1 "Rural"
+
+. label values rural rural_lbl
+
+. label variable rural "Zona rural (1 = sí)"
 
 . 
-. * 4. Guardar base limpia solo con las variables necesaria
+. * -------------------------------------------------------
+> -----------------------
+. * 5. Guardar base limpia solo con las variables necesaria
 > s
-. keep region folio expr yoprcor ln_yoprcor nivel_educ esc 
-> edad exp exp2 mujer rural
+. * -------------------------------------------------------
+> -----------------------
+. keep region folio expr yoprcor yoprcor_w ln_yoprcor ln_yo
+> prcor_w ///
+>      nivel_educ esc edad exp exp2 mujer rural
 
+. 
 . compress
-  variable nivel_educ was float now byte
   variable exp was float now byte
   variable exp2 was float now int
   variable mujer was float now byte
@@ -116,11 +221,10 @@
   variable edad was double now byte
   variable yoprcor was double now long
   variable esc was double now byte
-  (152,831 bytes saved)
+  variable nivel_educ was double now byte
+  (165,307 bytes saved)
 
 . save "data/processed/casen_nuble_limpia.dta", replace
-(note: file data/processed/casen_nuble_limpia.dta not found
-> )
 file data/processed/casen_nuble_limpia.dta saved
 
 . 
@@ -129,5 +233,5 @@ file data/processed/casen_nuble_limpia.dta saved
        log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
 > nal Programacion\output/logs/01_limpiar.log
   log type:  text
- closed on:  26 Nov 2026, 14:07:27
+ closed on:  30 Nov 2026, 22:51:40
 -----------------------------------------------------------

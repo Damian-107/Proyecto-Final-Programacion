@@ -1,0 +1,40 @@
+{
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\begin{tabular}{l*{3}{c}}
+\hline\hline
+                              &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}&\multicolumn{1}{c}{(3)}\\
+                              &\multicolumn{1}{c}{Logaritmo natural del ingreso ocupación principal}&\multicolumn{1}{c}{Logaritmo natural del ingreso ocupación principal}&\multicolumn{1}{c}{Logaritmo natural del ingreso winsorizado (p1-p99)}\\
+\hline
+Básica o menos                &      -0.290\sym{***}&      -0.232\sym{***}&      -0.226\sym{***}\\
+                              &     (0.038)         &     (0.041)         &     (0.040)         \\
+[1em]
+Técnico superior              &       0.187\sym{***}&       0.305\sym{***}&       0.296\sym{***}\\
+                              &     (0.034)         &     (0.036)         &     (0.035)         \\
+[1em]
+Profesional o posgrado        &       0.687\sym{***}&       0.798\sym{***}&       0.777\sym{***}\\
+                              &     (0.034)         &     (0.036)         &     (0.034)         \\
+[1em]
+Experiencia laboral potencial (años)&                     &       0.038\sym{***}&       0.036\sym{***}\\
+                              &                     &     (0.005)         &     (0.005)         \\
+[1em]
+Experiencia potencial al cuadrado&                     &      -0.001\sym{***}&      -0.001\sym{***}\\
+                              &                     &     (0.000)         &     (0.000)         \\
+[1em]
+Mujer (1 = sí)                &                     &      -0.321\sym{***}&      -0.310\sym{***}\\
+                              &                     &     (0.027)         &     (0.025)         \\
+[1em]
+Zona rural (1 = sí)           &                     &      -0.055         &      -0.056         \\
+                              &                     &     (0.031)         &     (0.029)         \\
+[1em]
+Constant                      &      12.997\sym{***}&      12.701\sym{***}&      12.721\sym{***}\\
+                              &     (0.018)         &     (0.066)         &     (0.061)         \\
+\hline
+Observaciones                 &    3119.000         &    3107.000         &    3107.000         \\
+R2                            &       0.211         &       0.272         &       0.279         \\
+Controles                     &          No         &          Sí         &          Sí         \\
+Winsorizado p1-p99            &          No         &          No         &          Sí         \\
+\hline\hline
+\multicolumn{4}{l}{\footnotesize Standard errors in parentheses}\\
+\multicolumn{4}{l}{\footnotesize \sym{*} \(p<0.05\), \sym{**} \(p<0.01\), \sym{***} \(p<0.001\)}\\
+\end{tabular}
+}
