@@ -36,18 +36,27 @@ resumen <- read.csv("output/tablas/resumen_descriptivo.csv")
 
 ## Los datos
 
-:::: {.columns}
+```{=html}
+<style>
+.datos ul { font-size: 0.62em; line-height: 1.25; }
+.datos li { margin-bottom: 0.25em; }
+.datos table { font-size: 0.55em; margin: 0 auto; }
+.datos th, .datos td { padding: 3px 8px !important; }
+</style>
+```
+
+:::: {.columns .datos}
 
 ::: {.column width="52%"}
-* **Fuente:** CASEN 2024 (Región de Ñuble).
-* **Muestra analítica:** `r format(nrow(datos), big.mark = ".")` ocupados de 25 a 64 años con ingreso válido (representan 185.094 trabajadores).
-* **Limpieza:** se excluyen 140 casos sin ingreso positivo (`yoprcor <= 0` o faltante).
-* **Sensibilidad:** versión winsorizada en p1 (\$50.000) y p99 (\$3.000.000).
+* **Fuente:** CASEN 2024, Región de Ñuble.
+* **Muestra:** `r format(nrow(datos), big.mark = ".")` ocupados de 25 a 64 años con ingreso válido (representan 185.094 trabajadores).
+* **Limpieza:** se excluyen 140 casos sin ingreso positivo.
+* **Sensibilidad:** ingresos winsorizados en p1 (\$50.000) y p99 (\$3.000.000).
 :::
 
 ::: {.column width="48%"}
 
-| Nivel educacional | Muestra ($n$) | Promedio (\$) |
+| Nivel educacional | n | Promedio (\$) |
 |:--|--:|--:|
 | Básica o menos | 542 | 400.184 |
 | Media (referencia) | 1.398 | 520.493 |

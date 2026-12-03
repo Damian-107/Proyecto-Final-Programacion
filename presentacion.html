@@ -1011,20 +1011,26 @@ Luis Omar Aburto · Damian Ignacio Correa
 </section>
 <section id="los-datos" class="slide level2">
 <h2>Los datos</h2>
-<div class="columns">
+<style>
+.datos ul { font-size: 0.62em; line-height: 1.25; }
+.datos li { margin-bottom: 0.25em; }
+.datos table { font-size: 0.55em; margin: 0 auto; }
+.datos th, .datos td { padding: 3px 8px !important; }
+</style>
+<div class="columns datos">
 <div class="column" style="width:52%;">
 <ul>
-<li><strong>Fuente:</strong> CASEN 2024 (Región de Ñuble).</li>
-<li><strong>Muestra analítica:</strong> 3.119 ocupados de 25 a 64 años con ingreso válido (representan 185.094 trabajadores).</li>
-<li><strong>Limpieza:</strong> se excluyen 140 casos sin ingreso positivo (<code>yoprcor &lt;= 0</code> o faltante).</li>
-<li><strong>Sensibilidad:</strong> versión winsorizada en p1 ($50.000) y p99 ($3.000.000).</li>
+<li><strong>Fuente:</strong> CASEN 2024, Región de Ñuble.</li>
+<li><strong>Muestra:</strong> 3.119 ocupados de 25 a 64 años con ingreso válido (representan 185.094 trabajadores).</li>
+<li><strong>Limpieza:</strong> se excluyen 140 casos sin ingreso positivo.</li>
+<li><strong>Sensibilidad:</strong> ingresos winsorizados en p1 ($50.000) y p99 ($3.000.000).</li>
 </ul>
 </div><div class="column" style="width:48%;">
 <table class="caption-top">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Nivel educacional</th>
-<th style="text-align: right;">Muestra (<span class="math inline">\(n\)</span>)</th>
+<th style="text-align: right;">n</th>
 <th style="text-align: right;">Promedio ($)</th>
 </tr>
 </thead>
