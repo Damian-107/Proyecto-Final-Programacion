@@ -1,9 +1,9 @@
------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
-> nal Programacion\output/logs/02_modelar.log
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Final Programacion\output/logs/02_modelar.lo
+> g
   log type:  text
- opened on:  30 Nov 2026, 23:01:03
+ opened on:   2 Dec 2026, 23:05:22
 
 . 
 . capture which esttab
@@ -22,26 +22,22 @@
 . local controles "exp exp2 mujer rural"
 
 . 
-. quietly regress ln_yoprcor ib2.nivel_educ [aw=expr], robu
-> st
+. quietly regress ln_yoprcor ib2.nivel_educ [aw=expr], robust
 
 . estimates store m1
 
 . 
-. quietly regress ln_yoprcor ib2.nivel_educ `controles' [aw
-> =expr], robust
+. quietly regress ln_yoprcor ib2.nivel_educ `controles' [aw=expr], robust
 
 . estimates store m2
 
 . 
-. quietly regress ln_yoprcor_w ib2.nivel_educ `controles' [
-> aw=expr], robust
+. quietly regress ln_yoprcor_w ib2.nivel_educ `controles' [aw=expr], robust
 
 . estimates store m3
 
 . 
-. * 3. Agregar filas de resumen con estadd (S13S2, Bloque E
-> 2)
+. * 3. Agregar filas de resumen con estadd (S13S2, Bloque E2)
 . estadd local controles "No" : m1
 
 . estadd local controles "Sí" : m2 m3
@@ -53,88 +49,58 @@
 
 . 
 . * 4. Mostrar en pantalla y exportar a LaTeX (.tex)
-. esttab m1 m2 m3, se label b(%9.3f) varwidth(30) drop(2.ni
-> vel_educ) ///
+. esttab m1 m2 m3, se label b(%9.3f) varwidth(30) drop(2.nivel_educ) ///
 >     stats(N r2 controles winsor, ///
->           labels("Observaciones" "R2" "Controles" "Winsor
-> izado p1-p99"))
+>           labels("Observaciones" "R2" "Controles" "Winsorizado p1-p99"))
 
------------------------------------------------------------
-> -------------------
-                                        (1)             (2)
->              (3)   
-                               Logaritmo ~c    Logaritmo ~c
->     Logaritmo ~i   
------------------------------------------------------------
-> -------------------
-Básica o menos                       -0.290***       -0.232
-> ***       -0.226***
-                                    (0.038)         (0.041)
->          (0.040)   
+------------------------------------------------------------------------------
+                                        (1)             (2)             (3)   
+                               Logaritmo ~c    Logaritmo ~c    Logaritmo ~i   
+------------------------------------------------------------------------------
+Básica o menos                       -0.290***       -0.232***       -0.226***
+                                    (0.038)         (0.041)         (0.040)   
 
-Técnico superior                      0.187***        0.305
-> ***        0.296***
-                                    (0.034)         (0.036)
->          (0.035)   
+Técnico superior                      0.187***        0.305***        0.296***
+                                    (0.034)         (0.036)         (0.035)   
 
-Profesional o posgrado                0.687***        0.798
-> ***        0.777***
-                                    (0.034)         (0.036)
->          (0.034)   
+Profesional o posgrado                0.687***        0.798***        0.777***
+                                    (0.034)         (0.036)         (0.034)   
 
-Experiencia laboral potencia~a                        0.038
-> ***        0.036***
-                                                    (0.005)
->          (0.005)   
+Experiencia laboral potencia~a                        0.038***        0.036***
+                                                    (0.005)         (0.005)   
 
-Experiencia potencial al cua~d                       -0.001
-> ***       -0.001***
-                                                    (0.000)
->          (0.000)   
+Experiencia potencial al cua~d                       -0.001***       -0.001***
+                                                    (0.000)         (0.000)   
 
-Mujer (1 = sí)                                       -0.321
-> ***       -0.310***
-                                                    (0.027)
->          (0.025)   
+Mujer (1 = sí)                                       -0.321***       -0.310***
+                                                    (0.027)         (0.025)   
 
-Zona rural (1 = sí)                                  -0.055
->           -0.056   
-                                                    (0.031)
->          (0.029)   
+Zona rural (1 = sí)                                  -0.055          -0.056   
+                                                    (0.031)         (0.029)   
 
-Constant                             12.997***       12.701
-> ***       12.721***
-                                    (0.018)         (0.066)
->          (0.061)   
------------------------------------------------------------
-> -------------------
-Observaciones                      3119.000        3107.000
->         3107.000   
-R2                                    0.211           0.272
->            0.279   
-Controles                                No              Sí
->               Sí   
-Winsorizado p1-p99                       No              No
->               Sí   
------------------------------------------------------------
-> -------------------
+Constant                             12.997***       12.701***       12.721***
+                                    (0.018)         (0.066)         (0.061)   
+------------------------------------------------------------------------------
+Observaciones                      3119.000        3107.000        3107.000   
+R2                                    0.211           0.272           0.279   
+Controles                                No              Sí              Sí   
+Winsorizado p1-p99                       No              No              Sí   
+------------------------------------------------------------------------------
 Standard errors in parentheses
 * p<0.05, ** p<0.01, *** p<0.001
 
 . 
-. esttab m1 m2 m3 using "output/tablas/tabla_modelos.tex", 
-> replace ///
+. esttab m1 m2 m3 using "output/tablas/tabla_modelos.tex", replace ///
 >     se label b(%9.3f) varwidth(30) drop(2.nivel_educ) ///
 >     stats(N r2 controles winsor, ///
->           labels("Observaciones" "R2" "Controles" "Winsor
-> izado p1-p99"))
+>           labels("Observaciones" "R2" "Controles" "Winsorizado p1-p99"))
 (output written to output/tablas/tabla_modelos.tex)
 
 . 
 . log close
       name:  <unnamed>
-       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
-> nal Programacion\output/logs/02_modelar.log
+       log:  C:\Users\corre\OneDrive\Documentos\Proyecto Final Programacion\output/logs/02_modelar.lo
+> g
   log type:  text
- closed on:  30 Nov 2026, 23:01:04
------------------------------------------------------------
+ closed on:   2 Dec 2026, 23:05:23
+-----------------------------------------------------------------------------------------------------

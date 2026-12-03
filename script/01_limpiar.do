@@ -1,4 +1,4 @@
-*==============================================================================
+* ==============================================================================
 * PROYECTO FINAL · Fundamentos de Programación para Análisis Económico
 * UdeC-EAN · 2026
 *
@@ -34,10 +34,18 @@ count
 assert r(N) == 3259                                          // verificación muestral
 
 * ------------------------------------------------------------------------------
-* 2. Documentar y filtrar casos sin ingreso válido (140 missing)
+* 2. Diagnosticar, documentar y filtrar casos sin ingreso válido (140 casos)
 * ------------------------------------------------------------------------------
-count if missing(yoprcor) | yoprcor <= 0
+* Se revisa cuántos ocupados tienen ingreso faltante (.) o no positivo (<= 0),
+* lo que ocurre en trabajadores familiares no remunerados o no respuesta de
+* ingresos. Sin ingreso positivo no es posible definir ln(yoprcor).
+generate sin_ingreso = (missing(yoprcor) | yoprcor <= 0)
+tabulate sin_ingreso
+tabulate e6a sin_ingreso, row
+tabulate sexo sin_ingreso, row
+
 keep if !missing(yoprcor) & yoprcor > 0
+drop sin_ingreso
 
 count
 assert r(N) == 3119                                          // muestra analítica final

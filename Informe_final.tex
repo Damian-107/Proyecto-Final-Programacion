@@ -1,0 +1,175 @@
+% =====================================================================
+% informe.tex · Proyecto Final
+% Fundamentos de Programación para Análisis Económico · UdeC-EAN · 2026
+% =====================================================================
+
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tabularray}
+\usepackage[hidelinks]{hyperref} % siempre al final del preámbulo
+
+\title{Ingresos según nivel educativo en la Región de Ñuble: CASEN 2024}
+\author{Luis Omar Aburto \and Damian Ignacio Correa}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+
+% =====================================================================
+\section{Introducción}
+\label{sec:intro}
+
+Este informe responde la siguiente pregunta: \textit{¿cuánto más ganan al mes, en pesos, los ocupados de 25 a 64 años de la Región de Ñuble con formación técnica de nivel superior y con formación profesional, respecto de quienes tienen enseñanza media?}
+
+Cuantificar esta diferencia en pesos aporta evidencia concreta sobre el retorno monetario asociado a la educación superior en un mercado laboral regional con ingresos medios inferiores al promedio nacional. Esta información resulta útil para jóvenes y familias de Ñuble que evalúan continuar estudios postsecundarios, así como para instituciones formativas y diseñadores de políticas regionales de capacitación y empleo.
+
+El resto del informe se organiza de la siguiente manera: la Sección~\ref{sec:datos} describe la fuente de datos, la definición de los grupos educacionales y la limpieza muestral; la Sección~\ref{sec:modelo} presenta la especificación econométrica y el método de conversión a pesos; la Sección~\ref{sec:resultados} expone los resultados descriptivos, las brechas por sexo y las estimaciones de regresión; la Sección~\ref{sec:limites} discute las principales limitaciones del análisis; y la Sección~\ref{sec:conclusion} sintetiza los hallazgos principales.
+
+% =====================================================================
+\section{Datos}
+\label{sec:datos}
+
+\subsection{Fuente y muestra}
+
+Usamos la \textbf{CASEN 2024} del Ministerio de Desarrollo Social y Familia, descargada el 16 de noviembre de 2026 desde el Observatorio Social. La unidad de observación son personas. Trabajamos con los ocupados de 25 a 64 años de la Región de Ñuble: 3.259 personas, de las cuales 3.119 tienen ingreso válido en \texttt{yoprcor}. Con el factor de expansión regional (\texttt{expr}) representan 185.094 trabajadores.
+
+Entre estos ocupados, el ingreso promedio ponderado de la ocupación principal (\texttt{yoprcor}) es de unos \$677 mil mensuales en Ñuble, frente a unos \$899 mil en el país (cálculos propios con la CASEN 2024). De acuerdo con la documentación metodológica de la encuesta, todos los ingresos reportados en \texttt{yoprcor} están expresados en pesos de noviembre de 2024.
+
+\subsection{Construcción de los grupos educativos}
+\label{sec:grupos}
+
+A partir de \texttt{e6a}, que registra el nivel educacional al que la persona asiste o el más alto al que asistió, definimos cuatro grupos:
+\begin{itemize}
+  \item \textbf{Básica o menos}: \texttt{e6a} de 1 a 7.
+  \item \textbf{Media} (grupo de referencia): \texttt{e6a} de 8 a 11.
+  \item \textbf{Técnico superior}: \texttt{e6a} igual a 12.
+  \item \textbf{Profesional o posgrado}: \texttt{e6a} de 13 a 15.
+\end{itemize}
+Como \texttt{e6a} registra el nivel al que se asistió, cada grupo incluye a quienes completaron el nivel y a quienes no lo completaron o aún lo cursan. Por eso hablamos de nivel educacional y no de título. En la muestra de 3.119 personas hay 542 en Básica o menos, 1.398 en Media, 380 en Técnico superior y 799 en Profesional o posgrado.
+
+\subsection{Limpieza}
+\label{sec:limpieza}
+
+Partimos de los 3.259 ocupados de 25 a 64 años de Ñuble. Excluimos a 140 personas cuyo ingreso era faltante o menor o igual a cero, con lo que quedan 3.119. No eliminamos valores extremos en la estimación principal, porque son reportes válidos de la encuesta. Como prueba de sensibilidad, creamos una versión winsorizada del ingreso: los valores bajo el percentil 1 (\$50.000, afectando a 24 observaciones) y sobre el percentil 99 (\$3.000.000, afectando a 20 observaciones) se reemplazan por esos percentiles, calculados sin ponderar. Los modelos con controles usan 3.107 observaciones, porque 12 personas quedan sin experiencia potencial debido a valores faltantes en los años de escolaridad (\texttt{esc}).
+
+% =====================================================================
+\section{Modelo}
+\label{sec:modelo}
+
+Para estimar la asociación entre el nivel educativo y el ingreso usamos la regresión de la ecuación~\eqref{eq:modelo}.
+
+\begin{equation}
+  \ln(\text{ingreso}_i) = \beta_0 + \beta_1 B_i + \beta_2 T_i + \beta_3 P_i
+  + \beta_4\,\text{exper}_i + \beta_5\,\text{exper}_i^2
+  + \beta_6 M_i + \beta_7 R_i + \varepsilon_i
+  \label{eq:modelo}
+\end{equation}
+
+Aquí \textit{ingreso} es el ingreso mensual de la ocupación principal (\texttt{yoprcor}). $B_i$, $T_i$ y $P_i$ valen 1 si la persona pertenece al grupo Básica o menos, Técnico superior o Profesional o posgrado, respectivamente, y 0 si no; el grupo de referencia es Media. $M_i$ (mujer) y $R_i$ (zona rural) valen 1 si aplica y 0 si no, y son controles. La experiencia es potencial:
+
+\begin{equation*}
+  \text{exper}_i = \max(\text{edad}_i - \text{esc}_i - 6,\ 0)
+\end{equation*}
+
+Como el ingreso entra en logaritmo, cada coeficiente $\beta$ de un grupo educativo se aproxima a la diferencia porcentual del ingreso respecto de Media. La diferencia porcentual exacta es:
+
+\begin{equation*}
+  \text{diferencia} = e^{\hat{\beta}} - 1
+\end{equation*}
+
+Para expresarla en pesos, multiplicamos dicha variación porcentual exacta por el ingreso mensual promedio ponderado del grupo de referencia (Media), que asciende a \$520.493, es decir, $\Delta\,\text{pesos} = \$520.493 \times (e^{\hat{\beta}} - 1)$.
+
+Estimamos por mínimos cuadrados ordinarios, ponderando con \texttt{expr} y con errores estándar robustos a heterocedasticidad. No declaramos el diseño muestral de la encuesta (estratos y conglomerados). Estimamos tres especificaciones: (1) sin controles, (2) con experiencia, sexo y zona, y (3) igual que (2) pero con el ingreso winsorizado. Interpretamos los resultados como asociaciones y no como efectos causales.
+
+% =====================================================================
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Ingresos promedio según nivel educativo}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{output/figuras/fig1_ingreso_educacion.pdf}
+  \caption{Ingreso mensual promedio ponderado según nivel educacional, ocupados de 25 a 64 años de Ñuble (pesos de noviembre de 2024). Fuente: CASEN 2024, cálculos propios.}
+  \label{fig:ingreso}
+\end{figure}
+
+La Figura~\ref{fig:ingreso} muestra un escalonamiento creciente del ingreso mensual promedio ponderado a medida que aumenta el nivel educacional. Los ocupados con enseñanza Media perciben en promedio \$520.493 (mediana de \$500.000), mientras que quienes alcanzaron Básica o menos reciben \$400.184 (mediana de \$450.000). En la educación superior, el grupo Técnico superior alcanza un promedio de \$608.294 (mediana de \$502.000), superando en \$87.800 (+16,9\,\%) a Media. El mayor salto ocurre en el nivel Profesional o posgrado, con un ingreso medio de \$1.128.798 (mediana de \$900.000), lo que supera en \$608.305 al grupo de referencia y equivale a más del doble (2,17 veces) del ingreso promedio de enseñanza Media.
+
+\subsection{Diferencias por sexo}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{output/figuras/fig2_brecha_sexo_educacion.pdf}
+  \caption{Ingreso mensual promedio ponderado según nivel educacional y sexo, ocupados de 25 a 64 años de Ñuble (pesos de noviembre de 2024). Fuente: CASEN 2024, cálculos propios.}
+  \label{fig:sexo}
+\end{figure}
+
+La Figura~\ref{fig:sexo} muestra que en todos los niveles educacionales analizados el ingreso mensual promedio ponderado de los hombres supera al de las mujeres. En Básica o menos, los hombres promedian \$431.622 frente a \$310.940 de las mujeres (una diferencia de \$120.682, o 28,0\,\% menos para ellas). En enseñanza Media, los hombres registran \$582.423 y las mujeres \$414.068 (\$168.355 de diferencia, equivalente a 28,9\,\% menos). En Técnico superior, los promedios son \$734.967 para hombres y \$525.859 para mujeres (\$209.108 de diferencia, o 28,5\,\% menos). Finalmente, en Profesional o posgrado, aunque ambos sexos alcanzan sus mayores ingresos (\$1.250.176 los hombres y \$1.022.139 las mujeres), persiste una brecha absoluta de \$228.037 (18,2\,\% menos para las mujeres).
+
+\subsection{Estimación del modelo}
+
+\begin{table}[H]
+  \centering
+  \caption{Regresión del logaritmo del ingreso mensual según nivel educacional (grupo de referencia: Media). Errores estándar robustos entre paréntesis. Fuente: CASEN 2024, cálculos propios.}
+  \label{tab:modelo}
+  \input{output/tablas/tabla_modelos.tex}
+\end{table}
+
+La Tabla~\ref{tab:modelo} muestra que, en la especificación principal con controles (columna 2), alcanzar formación Técnico superior se asocia con un coeficiente $\hat{\beta}_2 = 0,305$ (error estándar de $0,036$), lo que corresponde a un ingreso promedio $e^{0,305} - 1 = 35,7$\% mayor respecto de quienes tienen enseñanza Media. Por su parte, el nivel Profesional o posgrado presenta un coeficiente $\hat{\beta}_3 = 0,798$ (error estándar de $0,036$), asociado a un ingreso $e^{0,798} - 1 = 122,1$\% superior al del grupo de referencia. Asimismo, contar con Básica o menos se asocia con un ingreso 20,7\,\% menor ($\hat{\beta}_1 = -0,232$; error estándar de $0,041$). Al incorporar los controles de experiencia, sexo y zona (pasando de la columna 1 a la 2), los coeficientes de educación superior aumentan porque las mujeres y los trabajadores más jóvenes (con menor experiencia) tienen mayor representación relativa en dichos niveles educativos. Los asteriscos indican significancia estadística al 10\,\% (*), 5\,\% (**) y 1\,\% (***).
+
+\subsection{¿Es importante la diferencia?}
+\label{sec:magnitud}
+
+Al traducir las estimaciones del modelo con controles (columna 2) a montos mensuales usando como base el ingreso promedio de Media (\$520.493), la formación Técnico superior se asocia con \$185.621 adicionales al mes (+35,7\,\%), mientras que la formación Profesional o posgrado se asocia con \$635.571 adicionales al mes (+122,1\,\%). Aunque todos los coeficientes son estadísticamente significativos al 1\,\%, la relevancia económica radica en la magnitud práctica de estas brechas: más de \$185 mil mensuales en el nivel técnico y más de \$635 mil en el nivel profesional representan incrementos sustanciales sobre el ingreso mediano regional (\$500.000).
+
+El coeficiente de determinación es $R^2 = 0,272$ en la especificación principal (columna 2), lo que indica que el nivel educativo y los controles demográficos incluidos explican cerca del 27\,\% de la variación del logaritmo del ingreso. En microdatos de corte transversal sobre ingresos laborales este nivel de ajuste es esperable y normal, ya que gran parte de la dispersión salarial obedece a factores no observados o no incluidos, como la rama de actividad económica, el tamaño de la empresa, el tipo de contrato, la jornada efectiva y habilidades individuales. Por último, al winsorizar los ingresos extremos en los percentiles 1 y 99 (columna 3, $R^2 = 0,279$), las asociaciones apenas varían: Técnico superior pasa a +34,5\,\% (+\$179.294) y Profesional o posgrado a +117,5\,\% (+\$611.547), confirmando que los resultados no están impulsados por unos pocos valores atípicos.
+
+% =====================================================================
+\section{Limitaciones}
+\label{sec:limites}
+
+\begin{itemize}
+  \item \textbf{Ausencia de identificación causal:} los coeficientes estimados reflejan asociaciones estadísticas condicionales y no efectos causales, dado que existen variables no observadas (como habilidad innata, calidad de la educación previa o redes familiares) que influyen simultáneamente en la escolaridad alcanzada y en los ingresos.
+  \item \textbf{Medición de asistencia y no de titulación:} la variable \texttt{e6a} registra el nivel educacional más alto al que la persona asistió o asiste actualmente, sin distinguir entre quienes obtuvieron el título o grado y quienes tienen estudios incompletos, lo que puede atenuar el retorno estimado respecto de quienes efectivamente se titularon.
+  \item \textbf{Heterogeneidad en las horas trabajadas:} la variable dependiente corresponde al ingreso mensual de la ocupación principal y no al ingreso por hora, por lo que parte de las diferencias observadas entre niveles educativos o entre hombres y mujeres puede reflejar variaciones en la extensión de la jornada laboral (tiempo completo frente a parcial).
+  \item \textbf{Sesgo de selección muestral:} el análisis se restringe exclusivamente a personas ocupadas con ingreso positivo, excluyendo a desocupados e inactivos cuya decisión de participar en el mercado laboral no es aleatoria y suele correlacionarse con el nivel educativo y el sexo.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusión}
+\label{sec:conclusion}
+
+En la Región de Ñuble, entre los ocupados de 25 a 64 años en 2024, alcanzar formación técnica de nivel superior se asocia con un ingreso mensual promedio \$185.621 superior (+35,7\,\%) respecto de quienes tienen enseñanza media (\$520.493), mientras que alcanzar formación profesional o de posgrado se asocia con \$635.571 adicionales al mes (+122,1\,\%), una vez controlada la experiencia potencial, el sexo y la zona de residencia. No obstante, dado el carácter observacional de la encuesta y la ausencia de información sobre horas trabajadas, titulación efectiva y características no observadas, estas diferencias deben interpretarse como asociaciones descriptivas en el mercado laboral regional y no como el retorno causal aislado de cursar estudios superiores.
+
+% =====================================================================
+\section*{Declaración de autoría humana y uso de tecnologías digitales emergentes}
+
+\begin{itemize}
+  \item \textbf{Integrantes y responsabilidades:} Luis Omar Aburto desarrolló el script de verificación inicial de datos (\texttt{00\_verificar\_datos.do}), la estructura y formato del informe en \LaTeX{} (\texttt{informe.tex}) y la presentación en Quarto. Damian Ignacio Correa desarrolló los scripts de limpieza de datos (\texttt{01\_limpiar.do}), estimación econométrica (\texttt{02\_modelar.do}) y generación de figuras (\texttt{03\_figuras.R}). Ambos integrantes auditaron cruzadamente el código y los resultados del otro, incorporando mejoras conjuntas, y redactaron de manera colaborativa la interpretación y el contenido final tanto del informe como de la presentación.
+  \item \textbf{Herramienta(s) de IA utilizada(s):} Google Gemini.
+  \item \textbf{Para qué se usaron:} Apoyo puntual en la depuración de sintaxis de visualización en R (\texttt{ggplot2}), ajuste de formato y alineación en \LaTeX{}, y revisión de claridad y cohesión en la redacción de los resultados.
+  \item \textbf{Qué hizo el equipo:} El equipo formuló la pregunta de investigación, descargó y procesó los microdatos de CASEN 2024, diseñó y ejecutó los scripts de limpieza y regresión en Stata y R, realizó la auditoría cruzada de todos los archivos y redactó la interpretación económica final.
+  \item \textbf{Verificación:} confirmamos que entendemos y podemos explicar todo lo que entregamos, incluido cada línea de código.
+\end{itemize}
+
+\section*{Fuentes}
+
+\begin{itemize}
+  \item Ministerio de Desarrollo Social y Familia. Encuesta de Caracterización Socioeconómica Nacional (CASEN) 2024. Descargada el 16/11/2026.
+  \item Disponible en el sitio del Observatorio Social, sección Encuesta CASEN 2024:\\
+  \texttt{observatorio.ministeriodesarrollosocial.gob.cl}
+\end{itemize}
+
+\end{document}

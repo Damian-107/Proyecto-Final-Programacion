@@ -21,8 +21,8 @@ tema_fppe <- function(base = 13) {
     theme(
       panel.grid.minor   = element_blank(),
       panel.grid.major.y = element_blank(),
-      plot.title         = element_text(face = "bold", color = azul),
-      plot.subtitle      = element_text(color = "grey40"),
+      plot.title         = element_text(face = "bold", color = azul, hjust = 0.5),
+      plot.subtitle      = element_text(color = "grey40", hjust = 0.5),
       plot.caption       = element_text(color = "grey50", hjust = 0),
       legend.position    = "top"
     )
@@ -66,11 +66,10 @@ fig1 <- resumen_educ |>
   scale_fill_manual(values = c(`TRUE` = oro, `FALSE` = azul)) +
   scale_y_continuous(labels = miles, limits = c(0, 1300000)) +
   labs(
-    title    = "En Ñuble, un título profesional más que duplica el ingreso de enseñanza media",
+    title    = "En Ñuble, un título profesional llega a  duplicar\n el ingreso de enseñanza media",
     subtitle = "Ingreso mensual promedio ponderado · CASEN 2024 (ocupados 25 a 64 años)",
-    x        = NULL,
     y        = "Ingreso mensual promedio ($)",
-    caption  = "Fuente: CASEN 2024 (N = 3.119; ponderado con expr). Línea: referencia Enseñanza Media."
+    caption  = "Fuente: CASEN 2024"
   )
 
 fig1
@@ -96,12 +95,12 @@ fig2 <- ggplot(resumen_sexo, aes(nivel_educ, ingreso_medio, fill = sexo_txt)) +
   scale_fill_manual(values = c(Hombre = azul, Mujer = oro)) +
   scale_y_continuous(labels = miles, limits = c(0, 1450000)) +
   labs(
-    title    = "La brecha salarial entre hombres y mujeres persiste en todos los niveles educativos",
-    subtitle = "Ingreso mensual promedio ponderado (etiquetas sobre barras en miles de $)",
+    title    = "La brecha salarial entre hombres y mujeres persiste\n en todos los niveles educativos",
+    subtitle = "Ingreso mensual promedio ponderado",
     x        = NULL,
     y        = "Ingreso mensual promedio ($)",
     fill     = NULL,
-    caption  = "Fuente: CASEN 2024 (N = 3.119; ponderado con expr). Elaboración propia."
+    caption  = "Fuente: CASEN 2024."
   )
 
 fig2

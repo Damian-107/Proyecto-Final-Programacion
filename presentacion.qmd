@@ -1,0 +1,125 @@
+---
+title: "Formación profesional se asocia a +\\$635.571 mensuales en Ñuble"
+subtitle: "Proyecto final · Fundamentos de Programación para Análisis Económico"
+author: "Luis Omar Aburto · Damian Ignacio Correa"
+date: "2026-12-03"
+lang: es
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    embed-resources: true
+    footer: "Proyecto final · FPPE · UdeC-EAN 2026"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(haven)
+library(dplyr)
+
+datos <- read_dta("data/processed/casen_nuble_limpia.dta")
+resumen <- read.csv("output/tablas/resumen_descriptivo.csv")
+```
+
+## La pregunta
+
+¿Cuánto más ganan al mes, en pesos, los ocupados de 25 a 64 años de la Región de Ñuble con **formación técnica superior** y **profesional**, respecto de enseñanza media?
+
+::: {.incremental}
+* **Hogares y estudiantes:** orienta decisiones sobre continuar estudios postsecundarios en una región con ingresos bajo el promedio nacional.
+* **Política regional:** cuantifica el retorno monetario asociado al capital humano en Ñuble.
+:::
+
+## Los datos
+
+:::: {.columns}
+
+::: {.column width="52%"}
+* **Fuente:** CASEN 2024 (Región de Ñuble).
+* **Muestra analítica:** `r format(nrow(datos), big.mark = ".")` ocupados de 25 a 64 años con ingreso válido (representan 185.094 trabajadores).
+* **Limpieza:** se excluyen 140 casos sin ingreso positivo (`yoprcor <= 0` o faltante).
+* **Sensibilidad:** versión winsorizada en p1 (\$50.000) y p99 (\$3.000.000).
+:::
+
+::: {.column width="48%"}
+
+| Nivel educacional | Muestra ($n$) | Promedio (\$) |
+|:--|--:|--:|
+| Básica o menos | 542 | 400.184 |
+| Media (referencia) | 1.398 | 520.493 |
+| Técnico superior | 380 | 608.294 |
+| Profesional o posgrado | 799 | 1.128.798 |
+
+:::
+
+::::
+
+## El método {.smaller}
+
+Ecuación de Mincer estimada por MCO ponderado (`expr`) con errores estándar robustos:
+
+$$
+\begin{aligned}
+\ln(\text{ingreso}_i) ={}& \beta_0 + \beta_1 B_i + \beta_2 T_i + \beta_3 P_i \\
+& + \beta_4\,\text{exper}_i + \beta_5\,\text{exper}_i^2 + \beta_6 M_i + \beta_7 R_i + \varepsilon_i
+\end{aligned}
+$$
+
+* $B$, $T$, $P$: básica o menos, técnico superior, profesional o posgrado. La referencia es enseñanza Media.
+* $M$: mujer. $R$: zona rural.
+* **Referencia:** enseñanza Media (ingreso medio: **\$520.493**).
+* **Conversión a pesos:** $\Delta\,\text{pesos} = 520.493 \times (e^{\hat{\beta}} - 1)$.
+* Estimamos **asociaciones condicionales**, no efectos causales.
+
+## Formación profesional más que duplica el ingreso de Media
+
+![](output/figuras/fig1_ingreso_educacion.png){fig-align="center" width="85%"}
+
+## La brecha por sexo persiste en todos los niveles
+
+![](output/figuras/fig2_brecha_sexo_educacion.png){fig-align="center" width="85%"}
+
+## Magnitud en pesos: +\$185.621 y +\$635.571 al mes
+
+```{=html}
+<style>
+.reg table { font-size: 0.52em; margin: 0 auto; }
+.reg th, .reg td { padding: 3px 8px !important; }
+.reg p { font-size: 0.5em; margin-top: 0.5em; }
+</style>
+```
+
+::: {.reg}
+
+| Variable | (1) Sin controles | (2) Principal | (3) Winsorizado | Diferencia en pesos (2) |
+|:--|:--:|:--:|:--:|:--:|
+| Básica o menos | -0,290\*\*\* (0,038) | -0,232\*\*\* (0,041) | -0,226\*\*\* (0,040) | -\$107.770 (-20,7 %) |
+| **Técnico superior** | **0,187\*\*\* (0,034)** | **0,305\*\*\* (0,036)** | **0,296\*\*\* (0,035)** | **+\$185.621 (+35,7 %)** |
+| **Profesional o posgrado** | **0,687\*\*\* (0,034)** | **0,798\*\*\* (0,036)** | **0,777\*\*\* (0,034)** | **+\$635.571 (+122,1 %)** |
+| Mujer (1 = sí) | — | -0,321\*\*\* (0,027) | -0,310\*\*\* (0,025) | -\$142.915 (-27,5 %) |
+
+Controles (`exper`, `sexo`, `rural`): (1) no, (2) y (3) sí. Observaciones: 3.119 / 3.107 / 3.107. $R^2$: 0,211 / 0,272 / 0,279. Errores estándar robustos entre paréntesis. \*\*\* p < 0,01.
+
+:::
+
+## Conclusión y limitaciones {.smaller}
+
+* **Hallazgo principal:** respecto de enseñanza Media (\$520.493), la formación técnica superior se asocia con **+\$185.621** mensuales (+35,7 %) y la profesional con **+\$635.571** (+122,1 %).
+* **Limitaciones:**
+    1. **No causalidad:** hay factores no observados (habilidad, calidad educativa, redes).
+    2. **Nivel cursado vs. título:** `e6a` no indica si se completó el nivel.
+    3. **Ingreso mensual, no por hora**, y solo en ocupados.
+
+## {background-color="#223c6a"}
+
+::: {style="text-align:center; margin-top:2.5em; color:white;"}
+
+### Gracias {style="color:white;"}
+
+Preguntas
+
+:::

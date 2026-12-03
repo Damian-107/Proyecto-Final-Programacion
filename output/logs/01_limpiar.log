@@ -3,7 +3,7 @@
        log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
 > nal Programacion\output/logs/01_limpiar.log
   log type:  text
- opened on:  30 Nov 2026, 22:51:15
+ opened on:   2 Dec 2026, 22:37:38
 
 . 
 . * -------------------------------------------------------
@@ -30,15 +30,109 @@
 . 
 . * -------------------------------------------------------
 > -----------------------
-. * 2. Documentar y filtrar casos sin ingreso válido (140 m
-> issing)
+. * 2. Diagnosticar, documentar y filtrar casos sin ingreso
+>  válido (140 casos)
 . * -------------------------------------------------------
 > -----------------------
-. count if missing(yoprcor) | yoprcor <= 0
-  140
+. * Se revisa cuántos ocupados tienen ingreso faltante (.) 
+> o no positivo (<= 0),
+. * lo que ocurre en trabajadores familiares no remunerados
+>  o no respuesta de
+. * ingresos. Sin ingreso positivo no es posible definir ln
+> (yoprcor).
+. generate sin_ingreso = (missing(yoprcor) | yoprcor <= 0)
 
+. tabulate sin_ingreso
+
+sin_ingreso |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      3,119       95.70       95.70
+          1 |        140        4.30      100.00
+------------+-----------------------------------
+      Total |      3,259      100.00
+
+. tabulate e6a sin_ingreso, row
+
++----------------+
+| Key            |
+|----------------|
+|   frequency    |
+| row percentage |
++----------------+
+
+     e6a. ¿Cuál es el |
+ nivel educacional al |
+  que asiste o el más |
+         alto al cual |      sin_ingreso
+             asistió? |         0          1 |     Total
+----------------------+----------------------+----------
+     1. Nunca asistió |        12          0 |        12 
+                      |    100.00       0.00 |    100.00 
+----------------------+----------------------+----------
+5. Educación Especial |         2          0 |         2 
+                      |    100.00       0.00 |    100.00 
+----------------------+----------------------+----------
+6. Primaria o Prepara |         1          0 |         1 
+                      |    100.00       0.00 |    100.00 
+----------------------+----------------------+----------
+  7. Educación Básica |       527         51 |       578 
+                      |     91.18       8.82 |    100.00 
+----------------------+----------------------+----------
+8. Humanidades (Siste |         2          0 |         2 
+                      |    100.00       0.00 |    100.00 
+----------------------+----------------------+----------
+9. Educación Media Ci |     1,021         43 |     1,064 
+                      |     95.96       4.04 |    100.00 
+----------------------+----------------------+----------
+10. Técnica, Comercia |         5          0 |         5 
+                      |    100.00       0.00 |    100.00 
+----------------------+----------------------+----------
+11. Educación Media T |       370         25 |       395 
+                      |     93.67       6.33 |    100.00 
+----------------------+----------------------+----------
+12. Técnico Nivel Sup |       380          8 |       388 
+                      |     97.94       2.06 |    100.00 
+----------------------+----------------------+----------
+13. Profesional (Carr |       726         13 |       739 
+                      |     98.24       1.76 |    100.00 
+----------------------+----------------------+----------
+14. Magíster o maestr |        61          0 |        61 
+                      |    100.00       0.00 |    100.00 
+----------------------+----------------------+----------
+        15. Doctorado |        12          0 |        12 
+                      |    100.00       0.00 |    100.00 
+----------------------+----------------------+----------
+                Total |     3,119        140 |     3,259 
+                      |     95.70       4.30 |    100.00 
+
+
+. tabulate sexo sin_ingreso, row
+
++----------------+
+| Key            |
+|----------------|
+|   frequency    |
+| row percentage |
++----------------+
+
+           |      sin_ingreso
+      Sexo |         0          1 |     Total
+-----------+----------------------+----------
+    Hombre |     1,710         66 |     1,776 
+           |     96.28       3.72 |    100.00 
+-----------+----------------------+----------
+     Mujer |     1,409         74 |     1,483 
+           |     95.01       4.99 |    100.00 
+-----------+----------------------+----------
+     Total |     3,119        140 |     3,259 
+           |     95.70       4.30 |    100.00 
+
+
+. 
 . keep if !missing(yoprcor) & yoprcor > 0
 (140 observations deleted)
+
+. drop sin_ingreso
 
 . 
 . count
@@ -233,5 +327,5 @@ file data/processed/casen_nuble_limpia.dta saved
        log:  C:\Users\corre\OneDrive\Documentos\Proyecto Fi
 > nal Programacion\output/logs/01_limpiar.log
   log type:  text
- closed on:  30 Nov 2026, 22:51:40
+ closed on:   2 Dec 2026, 22:37:57
 -----------------------------------------------------------
